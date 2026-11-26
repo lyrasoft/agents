@@ -7,7 +7,8 @@
     "minimum-stability": "beta",
     "require": {
         "php": ">=8.4.6",
-        "windwalker/core": "^4.2"
+        "windwalker/core": "^4.2",
+        "mcp/sdk": "^0.10.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",

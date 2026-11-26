@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lyrasoft\Agents;
 
-use Lyrasoft\Agents\Command\AgentsMcpWindwalkerCommand;
+use Lyrasoft\Agents\Command\McpWindwalkerCommand;
 use Windwalker\Core\Application\AppClient;
 use Windwalker\Core\Application\ApplicationInterface;
 use Windwalker\Core\Package\AbstractPackage;
@@ -22,7 +22,7 @@ class AgentsPackage extends AbstractPackage implements ServiceProviderInterface
             $container->mergeParameters(
                 'commands',
                 [
-                    'agents:mcp:windwalker' => AgentsMcpWindwalkerCommand::class,
+                    'agents:mcp:windwalker' => McpWindwalkerCommand::class,
                 ]
             );
         }
