@@ -34,9 +34,6 @@
             "packages": [
                 "Lyrasoft\\Agents\\AgentsPackage"
             ]
-        },
-        "branch-alias": {
-            "dev-main": "1.x-dev"
         }
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lyrasoft\Agents\Command;
 
+use InvalidArgumentException;
 use Mcp\Server\Server;
 use Mcp\Server\Transport\StdioTransport;
 use RuntimeException;
@@ -12,6 +13,21 @@ use Windwalker\Console\CommandInterface;
 use Windwalker\Console\CommandWrapper;
 use Windwalker\Console\IOInterface;
 
+/**
+ * @psalm-type SearchChunk = array{
+ *     id: string,
+ *     type: string,
+ *     score: float,
+ *     text: string,
+ *     item: array{key: string, timestamp?: int, metadata?: array<string, mixed>},
+ *     scoring_details?: array<string, mixed>,
+ *     instance_id?: string,
+ * }
+ * @psalm-type SearchResponse = array{
+ *     success: bool,
+ *     result: array{query_kind?: string, search_query?: string, chunks: list<SearchChunk>},
+ * }
+ */
 #[CommandWrapper(description: 'Run a stdio MCP server that searches the Windwalker docs.')]
 class McpWindwalkerCommand implements CommandInterface
 {
@@ -35,8 +51,16 @@ class McpWindwalkerCommand implements CommandInterface
             ->run(new StdioTransport());
     }
 
-    public static function search(string $query): string
+    /**
+     * @param  string  $query   Search text.
+     * @param  string  $format  URL format of results: "md" (default, Markdown pages) or "html".
+     */
+    public static function search(string $query, string $format = 'md'): string
     {
+        if (!in_array($format, ['md', 'html'], true)) {
+            throw new InvalidArgumentException('Format must be "md" or "html".');
+        }
+
         $context = stream_context_create(
             [
                 'http' => [
@@ -54,6 +78,31 @@ class McpWindwalkerCommand implements CommandInterface
             throw new RuntimeException('Unable to reach the Windwalker docs search API.');
         }
 
-        return $result;
+        return static::rewriteUrls($result, $format);
+    }
+
+    public static function rewriteUrls(string $json, string $format = 'md'): string
+    {
+        /** @var SearchResponse|mixed $data */
+        $data = json_decode($json, true);
+
+        if (!is_array($data) || !isset($data['result']['chunks']) || !is_array($data['result']['chunks'])) {
+            return $json;
+        }
+
+        $ext = $format === 'html' ? 'html' : 'md';
+        $from = $ext === 'html' ? 'md' : 'html';
+
+        foreach ($data['result']['chunks'] as &$chunk) {
+            if (isset($chunk['item']['key']) && is_string($chunk['item']['key'])) {
+                $chunk['item']['key'] = preg_replace(
+                    '/\.' . $from . '(?=$|[?#])/',
+                    '.' . $ext,
+                    $chunk['item']['key']
+                );
+            }
+        }
+
+        return json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     }
 }
