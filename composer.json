@@ -1,0 +1,41 @@
+{
+    "name": "lyrasoft/agents",
+    "description": "Agents package for Windwalker.",
+    "homepage": "https://github.com/lyrasoft/agents",
+    "type": "windwalker-package",
+    "license": "MIT",
+    "minimum-stability": "beta",
+    "require": {
+        "php": ">=8.4.6",
+        "windwalker/core": "^4.2"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpunit/phpunit": "^13.4"
+    },
+    "scripts": {
+        "test": "phpunit",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lyrasoft\\Agents\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Lyrasoft\\Agents\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "windwalker": {
+            "packages": [
+                "Lyrasoft\\Agents\\AgentsPackage"
+            ]
+        },
+        "branch-alias": {
+            "dev-master": "1.x-dev"
+        }
+    }
+}
