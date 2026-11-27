@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Lyrasoft\Agents\Tests;
 
 use Lyrasoft\Agents\AgentsPackage;
-use Lyrasoft\Agents\Command\McpWindwalkerCommand;
+use Lyrasoft\Agents\Command\McpCommand;
 use PHPUnit\Framework\TestCase;
 use Windwalker\Core\Application\ApplicationInterface;
 use Windwalker\Core\Package\AbstractPackage;
@@ -21,6 +21,6 @@ class AgentsPackageTest extends TestCase
 
     public function testSearchUrl(): void
     {
-        $this->assertSame('https://docs-search.windwalker.io/search', McpWindwalkerCommand::SEARCH_URL);
+        $this->assertSame('https://docs-search.windwalker.io/search', McpCommand::SEARCH_URL);
     }
 }

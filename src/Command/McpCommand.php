@@ -23,11 +23,11 @@ use Windwalker\Console\IOInterface;
 use Windwalker\Core\Application\ApplicationInterface;
 
 #[CommandWrapper(description: 'Run a stdio MCP server that searches the Windwalker docs.')]
-class McpWindwalkerCommand implements CommandInterface
+class McpCommand implements CommandInterface
 {
     public const string SEARCH_URL = SearchTool::ENDPOINT;
 
-    public const string SERVER_NAME = 'windwalker-docs';
+    public const string SERVER_NAME = 'windwalker-mcp';
 
     public const string CHAT_URL = ChatTool::ENDPOINT;
 

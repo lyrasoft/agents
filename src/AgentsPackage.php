@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Lyrasoft\Agents;
 
-use Lyrasoft\Agents\Command\McpWindwalkerCommand;
+use Lyrasoft\Agents\Command\McpCommand;
+use Lyrasoft\Agents\Command\McpInstallCommand;
 use Windwalker\Core\Application\AppClient;
 use Windwalker\Core\Application\ApplicationInterface;
 use Windwalker\Core\Package\AbstractPackage;
@@ -19,13 +20,12 @@ class AgentsPackage extends AbstractPackage implements ServiceProviderInterface
 
     public function register(Container $container): void
     {
-        $container->prepareSharedObject(LogReader::class);
-
         if ($this->app->getClient() === AppClient::CONSOLE) {
             $container->mergeParameters(
                 'commands',
                 [
-                    'agents:mcp:windwalker' => McpWindwalkerCommand::class,
+                    'agents:mcp' => McpCommand::class,
+                    'agents:mcp:install' => McpInstallCommand::class,
                 ]
             );
         }

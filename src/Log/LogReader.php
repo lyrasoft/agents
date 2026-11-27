@@ -7,10 +7,12 @@ namespace Lyrasoft\Agents\Log;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Windwalker\Core\Application\ApplicationInterface;
+use Windwalker\DI\Attributes\Service;
 
 /**
  * Parse and query Monolog line-formatted rotating log files.
  */
+#[Service]
 class LogReader
 {
     public const array LEVELS = [

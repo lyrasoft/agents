@@ -24,7 +24,7 @@ use RuntimeException;
  */
 class SearchTool
 {
-    public const string NAME = 'search';
+    public const string NAME = 'doc_search';
 
     public const string DESCRIPTION = 'Search the official Windwalker framework documentation.';
 

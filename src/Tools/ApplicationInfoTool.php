@@ -9,7 +9,7 @@ use Windwalker\Core\Application\ApplicationInterface;
 
 class ApplicationInfoTool
 {
-    public const string NAME = 'application-info';
+    public const string NAME = 'application_info';
 
     public const string DESCRIPTION = 'Get information about the current Windwalker application: '
         . 'environment, paths, PHP/framework versions, installed Windwalker/LYRASOFT packages and console commands.';
