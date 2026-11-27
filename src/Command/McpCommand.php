@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lyrasoft\Agents\Command;
 
 use Lyrasoft\Agents\Event\BuildMcpServerEvent;
+use Lyrasoft\Agents\Mcp\RestartWatcher;
 use Lyrasoft\Agents\Tools\ApplicationInfoTool;
 use Lyrasoft\Agents\Tools\ChatTool;
 use Lyrasoft\Agents\Tools\DatabaseConnectionsTool;
@@ -15,12 +16,14 @@ use Lyrasoft\Agents\Tools\ReadLogsTool;
 use Lyrasoft\Agents\Tools\SearchTool;
 use Mcp\Server\Server;
 use Mcp\Server\Transport\StdioTransport;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Windwalker\Console\CommandInterface;
 use Windwalker\Console\CommandWrapper;
 use Windwalker\Console\IOInterface;
 use Windwalker\Core\Application\ApplicationInterface;
+use Windwalker\Core\Service\LoggerService;
 
 #[CommandWrapper(description: 'Run a stdio MCP server that searches the Windwalker docs.')]
 class McpCommand implements CommandInterface
@@ -28,6 +31,8 @@ class McpCommand implements CommandInterface
     public const string SEARCH_URL = SearchTool::ENDPOINT;
 
     public const string SERVER_NAME = 'windwalker-mcp';
+
+    public const string LOG_CHANNEL = 'system/mcp';
 
     public const string CHAT_URL = ChatTool::ENDPOINT;
 
@@ -73,7 +78,10 @@ class McpCommand implements CommandInterface
 
         $appInfo = $this->app->make(ApplicationInfoTool::class);
 
+        $logger = $this->app->retrieve(LoggerInterface::class, tag: static::LOG_CHANNEL);
+
         $builder = Server::builder()
+            ->setLogger($logger)
             ->setServerInfo((string) ($io->getOption('name') ?: static::SERVER_NAME), '1.0.0')
             ->addTool(
                 $search->handle(...),
@@ -118,6 +126,8 @@ class McpCommand implements CommandInterface
 
         $this->app->emit(new BuildMcpServerEvent($builder));
 
-        return $builder->build()->run(new StdioTransport());
+        return $builder->build()->run(
+            new StdioTransport(runnerControl: new RestartWatcher(RestartWatcher::getDefaultFile()))
+        );
     }
 }

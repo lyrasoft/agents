@@ -49,6 +49,8 @@ class DatabaseQueryTool
 
         $db = $this->factory->get($connection ?: null);
 
+        $check = str_replace('#__', (string) $db->getOptions()->prefix, $check);
+
         $rows = [];
         $truncated = false;
 
