@@ -4,105 +4,120 @@ declare(strict_types=1);
 
 namespace Lyrasoft\Agents\Command;
 
-use InvalidArgumentException;
+use Lyrasoft\Agents\Event\BuildMcpServerEvent;
+use Lyrasoft\Agents\Tools\ApplicationInfoTool;
+use Lyrasoft\Agents\Tools\ChatTool;
+use Lyrasoft\Agents\Tools\DatabaseConnectionsTool;
+use Lyrasoft\Agents\Tools\DatabaseQueryTool;
+use Lyrasoft\Agents\Tools\DatabaseSchemaTool;
+use Lyrasoft\Agents\Tools\LastErrorTool;
+use Lyrasoft\Agents\Tools\ReadLogsTool;
+use Lyrasoft\Agents\Tools\SearchTool;
 use Mcp\Server\Server;
 use Mcp\Server\Transport\StdioTransport;
-use RuntimeException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputOption;
 use Windwalker\Console\CommandInterface;
 use Windwalker\Console\CommandWrapper;
 use Windwalker\Console\IOInterface;
+use Windwalker\Core\Application\ApplicationInterface;
 
-/**
- * @psalm-type SearchChunk = array{
- *     id: string,
- *     type: string,
- *     score: float,
- *     text: string,
- *     item: array{key: string, timestamp?: int, metadata?: array<string, mixed>},
- *     scoring_details?: array<string, mixed>,
- *     instance_id?: string,
- * }
- * @psalm-type SearchResponse = array{
- *     success: bool,
- *     result: array{query_kind?: string, search_query?: string, chunks: list<SearchChunk>},
- * }
- */
 #[CommandWrapper(description: 'Run a stdio MCP server that searches the Windwalker docs.')]
 class McpWindwalkerCommand implements CommandInterface
 {
-    public const string SEARCH_URL = 'https://docs-search.windwalker.io/search';
+    public const string SEARCH_URL = SearchTool::ENDPOINT;
+
+    public const string SERVER_NAME = 'windwalker-docs';
+
+    public const string CHAT_URL = ChatTool::ENDPOINT;
+
+    public function __construct(protected ApplicationInterface $app) {}
 
     public function configure(Command $command): void
     {
-        //
+        $command->addOption(
+            'name',
+            null,
+            InputOption::VALUE_REQUIRED,
+            'The MCP server name.',
+            static::SERVER_NAME
+        );
+
+        $command->addOption(
+            'search-endpoint',
+            'S',
+            InputOption::VALUE_REQUIRED,
+            'The docs search API URL.',
+            static::SEARCH_URL
+        );
+
+        $command->addOption(
+            'chat-endpoint',
+            'C',
+            InputOption::VALUE_REQUIRED,
+            'The docs chat completions API endpoint URL.',
+            static::CHAT_URL
+        );
     }
 
     public function execute(IOInterface $io): int
     {
-        return Server::builder()
-            ->setServerInfo('windwalker-docs', '1.0.0')
-            ->addTool(
-                static::search(...),
-                name: 'windwalker_docs_search',
-                description: 'Search the official Windwalker framework documentation.',
-            )
-            ->build()
-            ->run(new StdioTransport());
-    }
-
-    /**
-     * @param  string  $query   Search text.
-     * @param  string  $format  URL format of results: "md" (default, Markdown pages) or "html".
-     */
-    public static function search(string $query, string $format = 'md'): string
-    {
-        if (!in_array($format, ['md', 'html'], true)) {
-            throw new InvalidArgumentException('Format must be "md" or "html".');
-        }
-
-        $context = stream_context_create(
-            [
-                'http' => [
-                    'method' => 'POST',
-                    'header' => "Content-Type: application/json\r\n",
-                    'content' => json_encode(['messages' => [['role' => 'user', 'content' => $query]]]),
-                    'timeout' => 30,
-                ],
-            ]
+        $search = $this->app->make(
+            SearchTool::class,
+            ['endpoint' => (string) ($io->getOption('search-endpoint') ?: static::SEARCH_URL)]
+        );
+        $chat = $this->app->make(
+            ChatTool::class,
+            ['endpoint' => (string) ($io->getOption('chat-endpoint') ?: static::CHAT_URL)]
         );
 
-        $result = @file_get_contents(static::SEARCH_URL, false, $context);
+        $appInfo = $this->app->make(ApplicationInfoTool::class);
 
-        if ($result === false) {
-            throw new RuntimeException('Unable to reach the Windwalker docs search API.');
-        }
+        $builder = Server::builder()
+            ->setServerInfo((string) ($io->getOption('name') ?: static::SERVER_NAME), '1.0.0')
+            ->addTool(
+                $search->handle(...),
+                name: SearchTool::NAME,
+                description: SearchTool::DESCRIPTION,
+            )
+            ->addTool(
+                $chat->handle(...),
+                name: ChatTool::NAME,
+                description: ChatTool::DESCRIPTION,
+            )
+            ->addTool(
+                $appInfo->handle(...),
+                name: ApplicationInfoTool::NAME,
+                description: ApplicationInfoTool::DESCRIPTION,
+            )
+            ->addTool(
+                $this->app->make(DatabaseConnectionsTool::class)->handle(...),
+                name: DatabaseConnectionsTool::NAME,
+                description: DatabaseConnectionsTool::DESCRIPTION,
+            )
+            ->addTool(
+                $this->app->make(DatabaseQueryTool::class)->handle(...),
+                name: DatabaseQueryTool::NAME,
+                description: DatabaseQueryTool::DESCRIPTION,
+            )
+            ->addTool(
+                $this->app->make(DatabaseSchemaTool::class)->handle(...),
+                name: DatabaseSchemaTool::NAME,
+                description: DatabaseSchemaTool::DESCRIPTION,
+            )
+            ->addTool(
+                $this->app->make(LastErrorTool::class)->handle(...),
+                name: LastErrorTool::NAME,
+                description: LastErrorTool::DESCRIPTION,
+            )
+            ->addTool(
+                $this->app->make(ReadLogsTool::class)->handle(...),
+                name: ReadLogsTool::NAME,
+                description: ReadLogsTool::DESCRIPTION,
+            );
 
-        return static::rewriteUrls($result, $format);
-    }
+        $this->app->emit(new BuildMcpServerEvent($builder));
 
-    public static function rewriteUrls(string $json, string $format = 'md'): string
-    {
-        /** @var SearchResponse|mixed $data */
-        $data = json_decode($json, true);
-
-        if (!is_array($data) || !isset($data['result']['chunks']) || !is_array($data['result']['chunks'])) {
-            return $json;
-        }
-
-        $ext = $format === 'html' ? 'html' : 'md';
-        $from = $ext === 'html' ? 'md' : 'html';
-
-        foreach ($data['result']['chunks'] as &$chunk) {
-            if (isset($chunk['item']['key']) && is_string($chunk['item']['key'])) {
-                $chunk['item']['key'] = preg_replace(
-                    '/\.' . $from . '(?=$|[?#])/',
-                    '.' . $ext,
-                    $chunk['item']['key']
-                );
-            }
-        }
-
-        return json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        return $builder->build()->run(new StdioTransport());
     }
 }
