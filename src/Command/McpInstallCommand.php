@@ -122,7 +122,9 @@ class McpInstallCommand implements CommandInterface
         $config[$key][$id] = $entry;
 
         if (!is_dir(dirname($path))) {
-            mkdir(dirname($path), 0755, true);
+            if (!mkdir($concurrentDirectory = dirname($path), 0755, true) && !is_dir($concurrentDirectory)) {
+                throw new \RuntimeException(sprintf('Directory "%s" was not created', $concurrentDirectory));
+            }
         }
 
         file_put_contents($path, static::encode($config) . "\n");
