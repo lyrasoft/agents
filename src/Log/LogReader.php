@@ -56,10 +56,10 @@ class LogReader
     }
 
     /**
-     * @param  string|null  $channel      Exact channel name, or a prefix ending with "*" or "/".
-     * @param  string[]     $levels       Exact levels.
-     * @param  string|null  $keyword      Case-insensitive substring of message or context.
-     * @param  string|null  $regex        Regex (without delimiters) matched against message and context.
+     * @param  string|null  $channel  Exact channel name, or a prefix ending with "*" or "/".
+     * @param  string[]     $levels   Exact levels.
+     * @param  string|null  $keyword  Case-insensitive substring of message or context.
+     * @param  string|null  $regex    Regex (without delimiters) matched against message and context.
      *
      * @return  array<int, array<string, mixed>>
      */

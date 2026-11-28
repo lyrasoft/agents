@@ -18,8 +18,10 @@
     },
     "scripts": {
         "test": "phpunit",
-        "cs": "php-cs-fixer fix --dry-run --diff",
-        "cs:fix": "php-cs-fixer fix"
+        "cs-check": "bin/cs-fixer.php check --diff",
+        "cs-fix": "bin/cs-fixer.php fix",
+        "prepare-hooks": "git config core.hooksPath .githooks",
+        "remove-hooks": "git config --local --unset core.hooksPath"
     },
     "autoload": {
         "psr-4": {

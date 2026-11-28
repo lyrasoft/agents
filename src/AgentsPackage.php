@@ -13,7 +13,6 @@ use Windwalker\Core\Application\ApplicationInterface;
 use Windwalker\Core\Package\AbstractPackage;
 use Windwalker\Core\Package\PackageInstaller;
 use Windwalker\DI\Container;
-use Lyrasoft\Agents\Log\LogReader;
 use Windwalker\DI\ServiceProviderInterface;
 
 class AgentsPackage extends AbstractPackage implements ServiceProviderInterface

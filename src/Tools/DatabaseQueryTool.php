@@ -32,8 +32,7 @@ class DatabaseQueryTool
         string $sql,
         ?string $connection = null,
         int $limit = 50,
-    ): string
-    {
+    ): string {
         $sql = trim($sql);
         $check = rtrim($sql, "; \t\n\r");
 

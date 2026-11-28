@@ -23,7 +23,6 @@ use Windwalker\Console\CommandInterface;
 use Windwalker\Console\CommandWrapper;
 use Windwalker\Console\IOInterface;
 use Windwalker\Core\Application\ApplicationInterface;
-use Windwalker\Core\Service\LoggerService;
 
 #[CommandWrapper(description: 'Run a stdio MCP server that searches the Windwalker docs.')]
 class McpCommand implements CommandInterface

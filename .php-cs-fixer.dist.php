@@ -5,7 +5,11 @@ declare(strict_types=1);
 use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
 
-$rules = __DIR__ . '/../../windwalker/core/.php-cs-fixer.rules.php';
+$rules = __DIR__ . '/../core/.php-cs-fixer.rules.php';
+
+if (!file_exists($rules)) {
+    $rules = __DIR__ . '/../../windwalker/core/.php-cs-fixer.rules.php';
+}
 
 if (!file_exists($rules)) {
     $rules = __DIR__ . '/vendor/windwalker/core/.php-cs-fixer.rules.php';
@@ -14,7 +18,8 @@ if (!file_exists($rules)) {
 $finder = Finder::create()
     ->in(
         [
-            __DIR__ . '/resources',
+            __DIR__ . '/bin',
+            __DIR__ . '/etc',
             __DIR__ . '/src',
             __DIR__ . '/tests',
         ]

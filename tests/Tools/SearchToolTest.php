@@ -47,7 +47,7 @@ class SearchToolTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new SearchTool())->handle('x', 'pdf');
+        new SearchTool()->handle('x', 'pdf');
     }
 
     #[DataProvider('toolNames')]

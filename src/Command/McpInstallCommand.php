@@ -136,7 +136,7 @@ class McpInstallCommand implements CommandInterface
     }
 
     /**
-     * @return array{0: string, 1: string, 2: bool}
+     * @return  array{0: string, 1: string, 2: bool}
      */
     protected function chooseTarget(IOInterface $io, ?string $preset = null): array
     {
