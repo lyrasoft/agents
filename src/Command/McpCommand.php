@@ -76,8 +76,6 @@ class McpCommand implements CommandInterface
             ['endpoint' => (string) ($io->getOption('chat-endpoint') ?: static::CHAT_URL)]
         );
 
-        $appInfo = $this->app->make(ApplicationInfoTool::class);
-
         $logger = $this->app->retrieve(LoggerInterface::class, tag: static::LOG_CHANNEL);
 
         $builder = Server::builder()
@@ -94,7 +92,7 @@ class McpCommand implements CommandInterface
                 description: ChatTool::DESCRIPTION,
             )
             ->addTool(
-                $appInfo->handle(...),
+                $this->app->make(ApplicationInfoTool::class)->handle(...),
                 name: ApplicationInfoTool::NAME,
                 description: ApplicationInfoTool::DESCRIPTION,
             )

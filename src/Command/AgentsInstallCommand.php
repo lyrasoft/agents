@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lyrasoft\Agents\Command;
 
+use Lyrasoft\Agents\Task\DownloadTask;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -12,8 +13,9 @@ use Windwalker\Console\CommandInterface;
 use Windwalker\Console\CommandWrapper;
 use Windwalker\Console\IOInterface;
 use Windwalker\Core\Application\ApplicationInterface;
+use Windwalker\Core\Task\TaskRunner;
+use Windwalker\Core\Task\TaskRunnerOptions;
 use Windwalker\Http\HttpClient;
-use Windwalker\Http\HttpClientOptions;
 
 use function Windwalker\collect;
 use function Windwalker\fs;
@@ -21,7 +23,12 @@ use function Windwalker\fs;
 #[CommandWrapper(description: 'Install the agents document set from a GitHub repo into the .agents directory.')]
 class AgentsInstallCommand implements CommandInterface
 {
-    public function __construct(protected ApplicationInterface $app) {}
+    protected const int CONCURRENCY = 6;
+
+    public function __construct(
+        protected ApplicationInterface $app,
+        protected TaskRunner $taskRunner,
+    ) {}
 
     public function configure(Command $command): void
     {
@@ -104,13 +111,13 @@ class AgentsInstallCommand implements CommandInterface
 
         $root = $this->app->path('@root');
         $target = $root . '/' . $targetName;
-        $http = $this->createHttpClient($token);
+        $http = DownloadTask::createHttpClient($token);
 
         $written = 0;
         $skipped = 0;
 
         foreach ($repos as $repo) {
-            $result = $this->installRepo($io, $http, $repo, $ref, $base, $paths, $target, $targetName, $force);
+            $result = $this->installRepo($io, $http, $repo, $ref, $base, $paths, $target, $targetName, $force, $token);
 
             if ($result === null) {
                 return 1;
@@ -149,7 +156,8 @@ class AgentsInstallCommand implements CommandInterface
         array $paths,
         string $target,
         string $targetName,
-        bool $force
+        bool $force,
+        ?string $token
     ): ?array {
         try {
             $tree = $http->get(
@@ -167,8 +175,8 @@ class AgentsInstallCommand implements CommandInterface
             return null;
         }
 
-        $written = 0;
         $skipped = 0;
+        $downloads = [];
 
         foreach ($items as $item) {
             if ($item['type'] !== 'blob' || !str_starts_with($item['path'], $base)) {
@@ -190,23 +198,58 @@ class AgentsInstallCommand implements CommandInterface
                 continue;
             }
 
-            $response = $http->get(
-                "https://raw.githubusercontent.com/$repo/" . rawurlencode($ref) . '/'
-                . implode('/', array_map('rawurlencode', explode('/', $item['path'])))
-            );
-
-            if (!$response->isSuccess()) {
-                $io->errorStyle()->error("Download failed ({$response->getStatusCode()}): {$item['path']}");
-
-                return null;
-            }
-
-            $dest->write($response->getBodyString());
-            $written++;
-            $io->writeln("<info>Write</info> $targetName/$relative");
+            $downloads[$item['path']] = $target . '/' . $relative;
         }
 
-        return [$written, $skipped];
+        if ($downloads === []) {
+            return [0, $skipped];
+        }
+
+        // Distribute files round-robin into at most self::CONCURRENCY child processes.
+        $tasks = [];
+        $i = 0;
+
+        foreach ($downloads as $path => $dest) {
+            $tasks[$i++ % self::CONCURRENCY][$path] = $dest;
+        }
+
+        $tasks = array_map(
+            fn(array $files) => new DownloadTask(
+                repo: $repo,
+                ref: $ref,
+                token: $token,
+                files: $files,
+                target: $target,
+                targetName: $targetName,
+            ),
+            $tasks
+        );
+
+        $results = $this->taskRunner->runMultiple(
+            $tasks,
+            new TaskRunnerOptions(
+                timeout: 300,
+                onOutput: static function (string|int|null $name, string $type, string $chunk) use ($io): void {
+                    $io->write($chunk);
+                }
+            )
+        )->wait();
+
+        $written = 0;
+        $failed = false;
+
+        foreach ($results as $settled) {
+            if ($settled->status->isRejected()) {
+                $io->errorStyle()->error($settled->value->getMessage());
+                $failed = true;
+
+                continue;
+            }
+
+            $written += count($settled->value->value);
+        }
+
+        return $failed ? null : [$written, $skipped];
     }
 
     /**
@@ -247,21 +290,5 @@ class AgentsInstallCommand implements CommandInterface
 
         $file->write(rtrim($content) . "\n\n" . $link . "\n");
         $io->writeln('<info>Updated</info> .github/copilot-instructions.md');
-    }
-
-    protected function createHttpClient(?string $token = null): HttpClient
-    {
-        $headers = ['Accept' => 'application/vnd.github+json'];
-
-        if ($token) {
-            $headers['Authorization'] = 'Bearer ' . $token;
-        }
-
-        return new HttpClient(
-            new HttpClientOptions(
-                headers: $headers,
-                userAgent: 'lyrasoft-agents',
-            )
-        );
     }
 }

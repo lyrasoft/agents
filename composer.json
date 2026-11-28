@@ -8,6 +8,8 @@
     "require": {
         "php": ">=8.4.6",
         "windwalker/core": "^4.2",
+        "windwalker/promise": "^4.0",
+        "laravel/serializable-closure": "^2.0",
         "mcp/sdk": "^0.10.0"
     },
     "require-dev": {
