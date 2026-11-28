@@ -7,6 +7,7 @@ namespace Lyrasoft\Agents;
 use Lyrasoft\Agents\Command\McpCommand;
 use Lyrasoft\Agents\Command\McpInstallCommand;
 use Lyrasoft\Agents\Command\McpRestartCommand;
+use Lyrasoft\Agents\Command\AgentsInstallCommand;
 use Windwalker\Core\Application\AppClient;
 use Windwalker\Core\Application\ApplicationInterface;
 use Windwalker\Core\Package\AbstractPackage;
@@ -28,6 +29,7 @@ class AgentsPackage extends AbstractPackage implements ServiceProviderInterface
                     'agents:mcp' => McpCommand::class,
                     'agents:mcp:install' => McpInstallCommand::class,
                     'agents:mcp:restart' => McpRestartCommand::class,
+                    'agents:install' => AgentsInstallCommand::class,
                 ]
             );
         }
