@@ -93,7 +93,7 @@ class McpInstallCommand implements CommandInterface
 
         if ($io->getOption('print')) {
             $io->writeln(static::encode([$key => [$id => $entry]]));
-            $this->warn($io, $relative);
+            $this->warn($io, $args[0]);
 
             return 0;
         }
@@ -130,7 +130,7 @@ class McpInstallCommand implements CommandInterface
         file_put_contents($path, static::encode($config) . "\n");
 
         $io->writeln(sprintf('Installed "%s" into %s', $id, $path));
-        $this->warn($io, $relative);
+        $this->warn($io, $args[0]);
 
         return 0;
     }
@@ -180,14 +180,14 @@ class McpInstallCommand implements CommandInterface
         return [$file, $targets[$file][0], $targets[$file][2] ?? false];
     }
 
-    protected function warn(IOInterface $io, bool $relative = false): void
+    protected function warn(IOInterface $io, string $script): void
     {
-        if ($relative) {
+        if (!preg_match('#^(/|[A-Za-z]:[\\\\/])#', $script)) {
             return;
         }
 
         $io->errorStyle()->warning(
-            'An absolute-path config (options 1 / 2) is machine specific. Do NOT commit it to git '
+            'This config contains an absolute path and is machine specific. Do NOT commit it to git '
             . '(add it to .gitignore).'
         );
     }

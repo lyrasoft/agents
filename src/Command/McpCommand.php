@@ -11,6 +11,8 @@ use Lyrasoft\Agents\Tools\ChatTool;
 use Lyrasoft\Agents\Tools\DatabaseConnectionsTool;
 use Lyrasoft\Agents\Tools\DatabaseQueryTool;
 use Lyrasoft\Agents\Tools\DatabaseSchemaTool;
+use Lyrasoft\Agents\Tools\DebuggerDataTool;
+use Lyrasoft\Agents\Tools\DebuggerHistoryTool;
 use Lyrasoft\Agents\Tools\LastErrorTool;
 use Lyrasoft\Agents\Tools\ReadLogsTool;
 use Lyrasoft\Agents\Tools\SearchTool;
@@ -119,6 +121,16 @@ class McpCommand implements CommandInterface
                 $this->app->make(ReadLogsTool::class)->handle(...),
                 name: ReadLogsTool::NAME,
                 description: ReadLogsTool::DESCRIPTION,
+            )
+            ->addTool(
+                $this->app->make(DebuggerHistoryTool::class)->handle(...),
+                name: DebuggerHistoryTool::NAME,
+                description: DebuggerHistoryTool::DESCRIPTION,
+            )
+            ->addTool(
+                $this->app->make(DebuggerDataTool::class)->handle(...),
+                name: DebuggerDataTool::NAME,
+                description: DebuggerDataTool::DESCRIPTION,
             );
 
         $this->app->emit(new BuildMcpServerEvent($builder));

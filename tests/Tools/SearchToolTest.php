@@ -11,6 +11,8 @@ use Lyrasoft\Agents\Tools\DatabaseConnectionsTool;
 use Lyrasoft\Agents\Tools\DatabaseQueryTool;
 use Lyrasoft\Agents\Tools\DatabaseSchemaTool;
 use Lyrasoft\Agents\Tools\LastErrorTool;
+use Lyrasoft\Agents\Tools\DebuggerDataTool;
+use Lyrasoft\Agents\Tools\DebuggerHistoryTool;
 use Lyrasoft\Agents\Tools\ReadLogsTool;
 use Lyrasoft\Agents\Tools\SearchTool;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -68,6 +70,8 @@ class SearchToolTest extends TestCase
             [DatabaseConnectionsTool::class, 'database_connections'],
             [DatabaseQueryTool::class, 'database_query'],
             [DatabaseSchemaTool::class, 'database_schema'],
+            [DebuggerHistoryTool::class, 'debugger_history'],
+            [DebuggerDataTool::class, 'debugger_data'],
         ];
     }
 }

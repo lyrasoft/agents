@@ -111,6 +111,10 @@ php windwalker agents:install lyrasoft/agents-docs --skills -f
 | `database_schema`      | Show table schemas (columns and indexes)                            |
 | `last_error`           | Most recent error log entries with stack trace                      |
 | `read_logs`            | Query the application log files (Monolog, rotating by day)          |
+| `debugger_history`     | Local web profiler request history (filter by method/url/status) |
+| `debugger_data`        | One profiler record: db/routing/http/profiler/events/system, with `keyword`, `minTime`, `connection`, `includeBacktrace`, `limit` filters and `sort=time` (slowest first) |
+
+> The debugger tools always read local profiler data: dev mode is forced inside the MCP server, no `APP_ENV=dev` needed. The web debugger must still be enabled and have recorded requests.
 
 ## Extending the MCP Server
 
