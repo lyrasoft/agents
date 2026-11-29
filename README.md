@@ -116,6 +116,111 @@ php windwalker agents:install lyrasoft/agents-docs --skills -f
 
 > The debugger tools always read local profiler data: dev mode is forced inside the MCP server, no `APP_ENV=dev` needed. The web debugger must still be enabled and have recorded requests.
 
+### Tool Parameters
+
+Time values accept any `strtotime()` string, e.g. `-10 minutes`, `-1 hour` or `2026-11-27 10:00`.
+
+**`doc_search`**
+
+| Param    | Type   | Default | Notes                                   |
+|----------|--------|---------|-----------------------------------------|
+| `query`  | string | required | Search text                            |
+| `format` | string | `md`    | `md` (Markdown pages) or `html`         |
+
+**`chat`**
+
+| Param      | Type   | Default  | Notes        |
+|------------|--------|----------|--------------|
+| `question` | string | required | Question text |
+
+**`application_info`**
+
+| Param             | Type | Default | Notes                                  |
+|-------------------|------|---------|----------------------------------------|
+| `includeCommands` | bool | `true`  | Set `false` to skip the (long) command list |
+
+**`database_connections`**: no parameters.
+
+**`database_query`**
+
+| Param        | Type        | Default  | Notes                                                       |
+|--------------|-------------|----------|-------------------------------------------------------------|
+| `sql`        | string      | required | One statement only. Use `#__` as table prefix placeholder. Read-only (SELECT/SHOW/DESCRIBE/EXPLAIN/WITH) runs directly, others need user confirmation |
+| `connection` | string/null | `null`   | Default connection when omitted                             |
+| `limit`      | int         | `50`     | Hard max `200`                                              |
+
+**`database_schema`**
+
+| Param        | Type        | Default | Notes                                              |
+|--------------|-------------|---------|----------------------------------------------------|
+| `connection` | string/null | `null`  | Default connection when omitted                    |
+| `tables`     | string[]    | `[]`    | Empty lists table/view names only; views accepted  |
+
+**`last_error`**
+
+| Param       | Type        | Default | Notes                                              |
+|-------------|-------------|---------|----------------------------------------------------|
+| `count`     | int         | `1`     | Number of latest errors (level ERROR or above)     |
+| `channel`   | string/null | `null`  | e.g. `system/error`; all channels when omitted     |
+| `since`     | string/null | `null`  | e.g. `-1 hour`                                     |
+| `maxLength` | int         | `6000`  | Per-message truncation, `0` = no truncation        |
+
+**`read_logs`**
+
+| Param          | Type        | Default | Notes                                                        |
+|----------------|-------------|---------|--------------------------------------------------------------|
+| `listChannels` | bool        | `false` | Only list channels with their date ranges                    |
+| `channel`      | string/null | `null`  | e.g. `system/console`; end with `*` or `/` for prefix match  |
+| `from` / `to`  | string/null | `null`  | Time range                                                   |
+| `levels`       | string[]    | `[]`    | Exact levels, e.g. `["ERROR","CRITICAL"]`                    |
+| `minLevel`     | string/null | `null`  | e.g. `warning` includes warning and above                    |
+| `keyword`      | string/null | `null`  | Case-insensitive, matches message and context                |
+| `regex`        | string/null | `null`  | No delimiters, case-insensitive                              |
+| `limit`        | int         | `50`    | Max `200`                                                    |
+| `oldestFirst`  | bool        | `false` | Newest first by default                                      |
+| `withContext`  | bool        | `true`  | Include context / extra data                                 |
+| `maxLength`    | int         | `1500`  | Per-message truncation, `0` = no truncation                  |
+
+**`debugger_history`**
+
+| Param    | Type        | Default | Notes                                    |
+|----------|-------------|---------|------------------------------------------|
+| `limit`  | int         | `20`    | `1`-`100`                                |
+| `method` | string/null | `null`  | e.g. `POST`                              |
+| `url`    | string/null | `null`  | URL contains this text                   |
+| `status` | int/null    | `null`  | e.g. `500`                               |
+| `ajax`   | bool/null   | `null`  | `true` ajax only, `false` non-ajax only  |
+| `since`  | string/null | `null`  | e.g. `-10 minutes`                       |
+
+**`debugger_data`**
+
+| Param              | Type        | Default | Notes                                                                 |
+|--------------------|-------------|---------|-----------------------------------------------------------------------|
+| `id`               | string/null | `null`  | Record ID from `debugger_history`; latest record when omitted         |
+| `section`          | string      | `basic` | `basic`, `db`, `routing`, `http`, `profiler`, `events`, `system` (`system` is large, prefer `path`) |
+| `path`             | string/null | `null`  | Dot path inside the section, e.g. `response.status` (`http`)          |
+| `keyword`          | string/null | `null`  | `db`: SQL contains text. `profiler`: label contains text              |
+| `minTime`          | float/null  | `null`  | Milliseconds. `db`: slower than; `profiler`: duration >=              |
+| `connection`       | string/null | `null`  | `db` only: filter by connection name                                  |
+| `includeBacktrace` | bool        | `false` | `db` only: very large output, use with a small `limit`                |
+| `limit`            | int         | `50`    | `db` queries / `profiler` items, `0` = unlimited                      |
+| `sort`             | string/null | `null`  | `time` = slowest first, applied before `limit`                        |
+| `maxLength`        | int         | `20000` | Output truncation, `0` = no truncation                                |
+
+### Recommended First-Call Parameters
+
+Start narrow to avoid flooding the context, then widen only when needed.
+
+| Tool               | Suggested arguments                                              |
+|--------------------|------------------------------------------------------------------|
+| `application_info` | `includeCommands: false`                                         |
+| `database_schema`  | no `tables` first (names only), then pass 1-3 tables             |
+| `database_query`   | `limit: 20`, add `LIMIT` in SQL; prefix with `EXPLAIN` to inspect |
+| `last_error`       | defaults (`count: 1`)                                            |
+| `read_logs`        | `listChannels: true` first, then `channel`, `minLevel: warning`, `since: -1 hour`, `limit: 20`, `withContext: false` |
+| `debugger_history` | `limit: 10`, plus `url` / `status` filters                       |
+| `debugger_data`    | `section: basic` first; for queries use `section: db`, `sort: time`, `limit: 5`; never combine `includeBacktrace: true` with a large `limit`; avoid `section: system` without `path` |
+
 ## Extending the MCP Server
 
 Listen to `Lyrasoft\Agents\Event\BuildMcpServerEvent` to register extra tools before the server is built:
