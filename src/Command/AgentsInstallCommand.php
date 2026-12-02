@@ -62,8 +62,7 @@ class AgentsInstallCommand implements CommandInterface
             'lang',
             'l',
             InputOption::VALUE_REQUIRED,
-            'The language directory.',
-            'zh-TW'
+            'The language directory. Asks interactively when omitted.'
         );
         $command->addOption(
             'target',
@@ -92,7 +91,7 @@ class AgentsInstallCommand implements CommandInterface
         $gh = new ExecutableFinder()->find('gh');
         $repos = (array) $io->getArgument('repo') ?: ['lyrasoft/skills'];
         $ref = (string) $io->getOption('ref');
-        $lang = trim((string) $io->getOption('lang'), '/\\');
+        $lang = $this->resolveLang($io);
         $base = 'files/' . $lang . '/';
         $paths = collect((array) $io->getOption('path'))
             ->map(static fn(string $path) => trim($path, '/\\'))
@@ -180,6 +179,32 @@ class AgentsInstallCommand implements CommandInterface
         $io->writeln("Installed $written file(s), skipped $skipped.");
 
         return 0;
+    }
+
+    /**
+     * Resolve the language directory from --lang, asking interactively when it is omitted.
+     */
+    protected function resolveLang(IOInterface $io): string
+    {
+        $lang = trim((string) $io->getOption('lang'), '/\\');
+
+        if ($lang !== '') {
+            return $lang;
+        }
+
+        // Non-interactive runs keep the previous default.
+        if (!$io->isInteractive()) {
+            return 'zh-TW';
+        }
+
+        return (string) $io->askSelect(
+            'Select the language of the agents documents to install:',
+            [
+                'zh-TW' => 'zh-TW (繁體中文)',
+                'en' => 'en (English)',
+            ],
+            'zh-TW'
+        );
     }
 
     /**
