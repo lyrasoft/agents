@@ -52,10 +52,11 @@ class DownloadTask
                 $content = $response->getBodyString();
             }
 
+            $label = fs($dest)->exists() ? '<fg=cyan>[Override]</>' : '<info>[Write]</info>';
             fs($dest)->write($content);
             $written[] = $dest;
 
-            echo '<info>Write</info> ' . $this->targetName . substr($dest, strlen($this->target)) . "\n";
+            echo $label . ' ' . $this->targetName . substr($dest, strlen($this->target)) . "\n";
         }
 
         return $written;

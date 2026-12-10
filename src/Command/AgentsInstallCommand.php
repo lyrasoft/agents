@@ -417,7 +417,7 @@ class AgentsInstallCommand implements CommandInterface
 
             if ($dest->exists() && !$force) {
                 $skipped++;
-                $io->writeln("<comment>Skip</comment> $targetName/$relative");
+                $io->writeln("<comment>[Skip]</comment> $targetName/$relative");
 
                 continue;
             }
