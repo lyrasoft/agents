@@ -81,7 +81,7 @@ class AgentsInstallCommand implements CommandInterface
             'no-link',
             null,
             InputOption::VALUE_NONE,
-            'Do not write instruction links in AGENTS.md or .github/copilot-instructions.md.'
+            'Do not write instruction links in AGENTS.md, REVIEW.md or .github/copilot-instructions.md.'
         );
         $command->addOption('force', 'f', InputOption::VALUE_NONE, 'Overwrite existing files.');
     }
@@ -173,6 +173,7 @@ class AgentsInstallCommand implements CommandInterface
 
         if (!$io->getOption('no-link')) {
             $this->linkAgentsInstructions($io, $root, $targetName);
+            $this->linkReviewInstructions($io, $root, $targetName);
             $this->linkCopilotInstructions($io, $root, $targetName);
         }
 
@@ -519,6 +520,18 @@ class AgentsInstallCommand implements CommandInterface
 
         $file->write('@' . $targetName . "/main.instructions.md\n");
         $io->writeln('<info>Created</info> AGENTS.md');
+    }
+
+    protected function linkReviewInstructions(IOInterface $io, string $root, string $targetName): void
+    {
+        $file = fs($root . '/REVIEW.md');
+
+        if ($file->exists() || is_link($root . '/REVIEW.md')) {
+            return;
+        }
+
+        $file->write('@' . $targetName . "/instructions/review.instructions.md\n");
+        $io->writeln('<info>Created</info> REVIEW.md');
     }
 
     protected function linkCopilotInstructions(IOInterface $io, string $root, string $targetName): void

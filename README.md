@@ -96,7 +96,7 @@ php windwalker agents:install lyrasoft/agents-docs --skills -f
 | `--ref`           | Git ref to download from                                   | `staging`  |
 | `--target`, `-t`  | Install directory                                          | `.agents`  |
 | `--token`         | GitHub token for private repositories                      |            |
-| `--no-link`       | Do not create/update `.github/copilot-instructions.md`     | `false`    |
+| `--no-link`       | Do not create `AGENTS.md`, `REVIEW.md` or update `.github/copilot-instructions.md` | `false`    |
 | `--force`, `-f`   | Overwrite existing files (skipped by default)              | `false`    |
 
 ## MCP Tools

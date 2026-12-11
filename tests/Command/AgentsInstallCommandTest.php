@@ -137,6 +137,28 @@ class AgentsInstallCommandTest extends TestCase
         self::assertSame('custom', file_get_contents($this->root . '/AGENTS.md'));
     }
 
+    public function testLinkReviewInstructionsCreatesFile(): void
+    {
+        $io = $this->createMock(IOInterface::class);
+        $io->expects($this->once())->method('writeln');
+
+        $this->call('linkReviewInstructions', $io, $this->root, '.agents');
+
+        self::assertSame("@.agents/instructions/review.instructions.md\n", file_get_contents($this->root . '/REVIEW.md'));
+    }
+
+    public function testLinkReviewInstructionsKeepsExistingFile(): void
+    {
+        file_put_contents($this->root . '/REVIEW.md', 'custom');
+
+        $io = $this->createMock(IOInterface::class);
+        $io->expects($this->never())->method('writeln');
+
+        $this->call('linkReviewInstructions', $io, $this->root, '.agents');
+
+        self::assertSame('custom', file_get_contents($this->root . '/REVIEW.md'));
+    }
+
     public function testLinkCopilotInstructionsCreatesDirAndFile(): void
     {
         $io = $this->createStub(IOInterface::class);
