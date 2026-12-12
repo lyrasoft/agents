@@ -10,6 +10,7 @@ use Windwalker\Console\CommandInterface;
 use Windwalker\Console\CommandWrapper;
 use Windwalker\Console\IOInterface;
 use Windwalker\Core\Application\ApplicationInterface;
+use Windwalker\Filesystem\Path;
 
 #[CommandWrapper(description: 'Install the MCP server into the mcpServers of this project, or print the config.')]
 class McpInstallCommand implements CommandInterface
@@ -77,7 +78,8 @@ class McpInstallCommand implements CommandInterface
 
         $key ??= 'mcpServers';
 
-        $args = [($relative ? '' : $this->app->path('@root') . '/') . 'windwalker', 'agents:mcp'];
+        $root = Path::normalize($this->app->path('@root'), '/');
+        $args = [$relative ? 'windwalker' : Path::normalize($root . '/windwalker', '/'), 'agents:mcp'];
 
         foreach (['name', 'search-endpoint', 'chat-endpoint'] as $option) {
             if ($value = $io->getOption($option)) {
@@ -194,15 +196,17 @@ class McpInstallCommand implements CommandInterface
 
     protected function resolvePath(string $path): string
     {
+        $path = Path::normalize($path, '/');
+
         if (str_starts_with($path, '~/')) {
-            return rtrim((string) getenv('HOME'), '/') . substr($path, 1);
+            return rtrim(Path::normalize((string) getenv('HOME'), '/'), '/') . substr($path, 1);
         }
 
-        if (str_starts_with($path, '/')) {
+        if (str_starts_with($path, '/') || preg_match('/^[A-Za-z]:\//', $path)) {
             return $path;
         }
 
-        return $this->app->path('@root') . '/' . $path;
+        return Path::normalize($this->app->path('@root') . '/' . $path, '/');
     }
 
     protected static function encode(array $data): string

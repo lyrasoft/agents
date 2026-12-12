@@ -6,6 +6,7 @@ namespace Lyrasoft\Agents\Tools;
 
 use Composer\InstalledVersions;
 use Windwalker\Core\Application\ApplicationInterface;
+use Windwalker\Filesystem\Path;
 
 class ApplicationInfoTool
 {
@@ -31,17 +32,17 @@ class ApplicationInfoTool
             'maintenance' => $this->app->isMaintenance(),
             'php_version' => PHP_VERSION,
             'windwalker' => $this->getWindwalkerVersion(),
-            'root_path' => $this->app->path('@root'),
+            'root_path' => Path::normalize($this->app->path('@root'), '/'),
             'paths' => [
-                'source' => $this->app->path('@source'),
-                'etc' => $this->app->path('@etc'),
-                'resources' => $this->app->path('@resources'),
-                'views' => $this->app->path('@views'),
-                'public' => $this->app->path('@public'),
-                'routes' => $this->app->path('@routes'),
-                'migrations' => $this->app->path('@migrations'),
-                'logs' => $this->app->path('@logs'),
-                'vendor' => $this->app->path('@vendor'),
+                'source' => Path::normalize($this->app->path('@source'), '/'),
+                'etc' => Path::normalize($this->app->path('@etc'), '/'),
+                'resources' => Path::normalize($this->app->path('@resources'), '/'),
+                'views' => Path::normalize($this->app->path('@views'), '/'),
+                'public' => Path::normalize($this->app->path('@public'), '/'),
+                'routes' => Path::normalize($this->app->path('@routes'), '/'),
+                'migrations' => Path::normalize($this->app->path('@migrations'), '/'),
+                'logs' => Path::normalize($this->app->path('@logs'), '/'),
+                'vendor' => Path::normalize($this->app->path('@vendor'), '/'),
             ],
             'packages' => $this->getPackages(),
         ];

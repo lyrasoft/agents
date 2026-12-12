@@ -18,6 +18,7 @@ use Windwalker\Console\IOInterface;
 use Windwalker\Core\Application\ApplicationInterface;
 use Windwalker\Core\Task\TaskRunner;
 use Windwalker\Core\Task\TaskRunnerOptions;
+use Windwalker\Filesystem\Path;
 
 use function Windwalker\collect;
 use function Windwalker\fs;
@@ -103,7 +104,7 @@ class AgentsInstallCommand implements CommandInterface
             $paths[] = 'skills';
         }
 
-        $targetName = str_replace('\\', '/', (string) $io->getOption('target'));
+        $targetName = Path::normalize((string) $io->getOption('target'), '/');
 
         if ($targetName === ''
             || str_starts_with($targetName, '/')
@@ -137,8 +138,8 @@ class AgentsInstallCommand implements CommandInterface
         $force = (bool) $io->getOption('force');
         $token = $io->getOption('token') ?: (string) env('GITHUB_TOKEN') ?: $this->readCachedToken();
 
-        $root = $this->app->path('@root');
-        $target = $root . '/' . $targetName;
+        $root = Path::normalize($this->app->path('@root'), '/');
+        $target = Path::normalize($root . '/' . $targetName, '/');
 
         $written = 0;
         $skipped = 0;
@@ -299,7 +300,9 @@ class AgentsInstallCommand implements CommandInterface
     {
         $home = getenv('HOME') ?: getenv('USERPROFILE');
 
-        return $home ? rtrim(str_replace('\\', '/', $home), '/') . '/.lyra/.github.token' : null;
+        return $home
+            ? Path::normalize(Path::normalize($home, '/') . '/.lyra/.github.token', '/')
+            : null;
     }
 
     protected function readCachedToken(): ?string

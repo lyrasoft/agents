@@ -6,6 +6,7 @@ namespace Lyrasoft\Agents\Mcp;
 
 use Mcp\Server\Transport\Stdio\RunnerControlInterface;
 use Mcp\Server\Transport\Stdio\RunnerState;
+use Windwalker\Filesystem\Path;
 
 /**
  * Stops the stdio MCP server when a restart signal newer than its start time is found.
@@ -22,6 +23,7 @@ class RestartWatcher implements RunnerControlInterface
         protected int $interval = 1,
     ) {
         $this->startedAt = $startedAt ?: time();
+        $this->file = Path::normalize($file, '/');
     }
 
     public static function getDefaultFile(): string

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use Windwalker\Core\Application\ApplicationInterface;
 use Windwalker\DI\Attributes\Service;
+use Windwalker\Filesystem\Path;
 
 /**
  * Parse and query Monolog line-formatted rotating log files.
@@ -32,7 +33,7 @@ class LogReader
 
     public function getLogDir(): string
     {
-        return rtrim($this->app->path('@logs'), '/\\');
+        return rtrim(Path::normalize($this->app->path('@logs'), '/'), '/');
     }
 
     /**
@@ -208,13 +209,18 @@ class LogReader
         );
 
         foreach ($iterator as $file) {
-            $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($dir) + 1));
+            $filePath = Path::normalize($file->getPathname(), '/');
+            $relative = substr($filePath, strlen($dir) + 1);
 
             if (!preg_match('#^(.+)-(\d{4}-\d\d-\d\d)\.log$#', $relative, $m)) {
                 continue;
             }
 
-            $files[] = ['path' => $file->getPathname(), 'channel' => $m[1], 'date' => $m[2]];
+            $files[] = [
+                'path' => Path::normalize($file->getPathname(), '/'),
+                'channel' => $m[1],
+                'date' => $m[2],
+            ];
         }
 
         return $files;
