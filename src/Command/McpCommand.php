@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lyrasoft\Agents\Command;
 
 use Lyrasoft\Agents\Event\BuildMcpServerEvent;
+use Lyrasoft\Agents\Mcp\ForeverSessionStore;
 use Lyrasoft\Agents\Mcp\RestartWatcher;
 use Lyrasoft\Agents\Tools\ApplicationInfoTool;
 use Lyrasoft\Agents\Tools\ChatTool;
@@ -81,6 +82,7 @@ class McpCommand implements CommandInterface
 
         $builder = Server::builder()
             ->setLogger($logger)
+            ->setSession(new ForeverSessionStore())
             ->setServerInfo((string) ($io->getOption('name') ?: static::SERVER_NAME), '1.0.0')
             ->addTool(
                 $search->handle(...),
@@ -136,7 +138,7 @@ class McpCommand implements CommandInterface
         $this->app->emit(new BuildMcpServerEvent($builder));
 
         return $builder->build()->run(
-            new StdioTransport(runnerControl: new RestartWatcher(RestartWatcher::getDefaultFile()))
+            new StdioTransport(logger: $logger, runnerControl: new RestartWatcher(RestartWatcher::getDefaultFile()))
         );
     }
 }
