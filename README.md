@@ -46,6 +46,9 @@ php windwalker agents:mcp:install
 
 Run the MCP server over stdio. Normally launched by the agent client, not manually.
 
+The stdio session remains available for the lifetime of the server process, including during long idle periods.
+It is kept in memory and is not restored after the process exits; the client must reconnect and initialize again.
+
 | Option                    | Description                           | Default                                         |
 |---------------------------|---------------------------------------|-------------------------------------------------|
 | `--name`                  | MCP server name                       | `windwalker-mcp`                                |
